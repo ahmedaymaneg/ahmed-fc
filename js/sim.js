@@ -27,24 +27,37 @@ var Sim = (function () {
       [0.30, .5], [0.44, .14], [0.42, .38], [0.42, .62], [0.44, .86], [0.60, .5]]
   };
 
-  function makePlayers(teamDef, side, seed, userTeam) {
+  function makePlayers(teamDef, side, teamIndex) {
     var slots = FORMS[teamDef.form] || FORMS['4-3-3'];
-    var names = DATA.playerNames(seed);
+    var sq = DATA.squad(teamIndex);
+    var need = teamDef.form.split('-').map(Number);
+    var gks = sq.filter(function (p) { return p.pos === 'GK'; });
+    var dfs = sq.filter(function (p) { return p.pos === 'DF'; });
+    var mfs = sq.filter(function (p) { return p.pos === 'MF'; });
+    var fws = sq.filter(function (p) { return p.pos === 'FW'; });
+    var xi = [gks.shift()].concat(dfs.splice(0, need[0] || 4), mfs.splice(0, need[1] || 3), fws.splice(0, need[2] || 3));
+    var bench = sq.filter(function (p) { return xi.indexOf(p) < 0; });
     var out = [];
-    for (var i = 0; i < 11; i++) {
-      var s = slots[i];
+    for (var i = 0; i < 11 && i < xi.length; i++) {
+      var s = slots[i] || slots[10];
       var x = side === 0 ? s[0] * P.w : (1 - s[0]) * P.w;
       var y = s[1] * P.h;
-      var role = i === 0 ? 'GK' : (i <= 4 ? 'DF' : (i <= 7 ? 'MF' : 'FW'));
-      if (slots.length === 11 && i >= 8) role = 'FW';
-      out.push({
-        id: out.length, team: side, role: role, num: i === 0 ? 1 : i + 1,
-        name: names[i], x: x, y: y, hx: x, hy: y, vx: 0, vy: 0,
-        face: side === 0 ? 0 : Math.PI, stamina: 100, cd: 0, tackleCd: 0,
-        dec: 0, isGK: i === 0, user: false, run: 0, holdCd: 0, dive: 0
-      });
+      var d = xi[i];
+      var role = i === 0 ? 'GK' : (i <= (need[0] || 4) ? 'DF' : (i <= (need[0] || 4) + (need[1] || 3) ? 'MF' : 'FW'));
+      out.push(mkPlayer(d, side, role, x, y, i));
     }
-    return out;
+    return { xi: out, bench: bench.map(function (d, k) { return mkPlayer(d, side, d.pos, side === 0 ? 20 : P.w - 20, P.h / 2 + (k - 3) * 4, 11 + k); }) };
+  }
+
+  function mkPlayer(d, side, role, x, y, idx) {
+    return {
+      id: 0, team: side, role: role, num: d.num, name: d.name, pos: d.pos,
+      pace: d.pace, shoot: d.shoot, pass: d.pass, defend: d.defend, physical: d.physical, ovr: d.ovr,
+      x: x, y: y, hx: x, hy: y, vx: 0, vy: 0,
+      face: side === 0 ? 0 : Math.PI, stamina: 100, cd: 0, tackleCd: 0,
+      dec: 0, isGK: d.pos === 'GK' && idx === 0, user: false, run: 0, holdCd: 0, hold: 0,
+      g: 0, a: 0, tk: 0, sv: 0, ps: 0, rating: 6.2, onPitch: idx < 11
+    };
   }
 
   function createMatch(opts) {
@@ -67,6 +80,8 @@ var Sim = (function () {
       players: [],
       ball: { x: P.w / 2, y: P.h / 2, z: BALL_R, vx: 0, vy: 0, vz: 0, spin: 0, owner: -1, lastTouch: -1, lastTeam: -1 },
       restart: null,
+      scorers: [],
+      subsUsed: [0, 0],
       events: [],
       ctrlId: -1,
       userActive: true,
@@ -77,17 +92,27 @@ var Sim = (function () {
     var a = DATA.TEAMS.find(function (t) { return t.id === S.cfg.teams[0]; }) || DATA.TEAMS[0];
     var b = DATA.TEAMS.find(function (t) { return t.id === S.cfg.teams[1]; }) || DATA.TEAMS[1];
     S.teamA = a; S.teamB = b;
-    S.players = makePlayers(a, 0, 1).concat(S.cfg.training ? [makePlayers(b, 1, 2)[0]] : makePlayers(b, 1, 2));
+    var ia = TEAM_INDEX(S.cfg.teams[0]), ib = TEAM_INDEX(S.cfg.teams[1]);
+    var A = makePlayers(a, 0, ia), B = makePlayers(b, 1, ib);
+    S.bench = [[], []];
+    S.bench[0] = A.bench; S.bench[1] = B.bench;
+    S.bench[0].forEach(function (p, i) { p.id = 100 + i; });
+    S.bench[1].forEach(function (p, i) { p.id = 120 + i; });
+    S.players = A.xi.concat(S.cfg.training ? [B.xi[0]] : B.xi);
     if (S.cfg.training) {
-      // training: only opponent keeper, no other rivals
-      S.players.forEach(function (p) { if (p.team === 1 && !p.isGK) p.ghost = true; });
-      S.players = S.players.filter(function (p) { return !p.ghost; });
+      S.bench[1] = [];
+      S.players = S.players.filter(function (p) { return p.team === 0 || p.isGK; });
     }
     // reindex
     S.players.forEach(function (p, i) { p.id = i; });
     S.ctrlId = pickCtrl(S);
     kickoff(S, 0);
     return S;
+  }
+
+  function TEAM_INDEX(id) {
+    for (var i = 0; i < DATA.TEAMS.length; i++) if (DATA.TEAMS[i].id === id) return i;
+    return 0;
   }
 
   function pickCtrl(S) {
@@ -121,6 +146,20 @@ var Sim = (function () {
 
   function goal(S, team) {
     S.score[team]++;
+    var sc = S.ball.lastTouch >= 0 ? S.players[S.ball.lastTouch] : null;
+    if (sc) {
+      if (sc.team === team) { sc.g++; sc.rating = Math.min(10, sc.rating + 1.3); }
+      else { sc.rating = Math.max(3, sc.rating - 1.0); }
+      S.scorers.push({
+        team: team, name: sc.name, num: sc.num,
+        minute: Math.floor(S.t / 60) + 1, own: sc.team !== team,
+        assist: (S.lastPasser >= 0 && S.lastPasser !== sc.id && S.players[S.lastPasser] && S.players[S.lastPasser].team === team) ? S.players[S.lastPasser].name : null
+      });
+      if (S.lastPasser >= 0 && S.players[S.lastPasser] && S.players[S.lastPasser].team === team && S.lastPasser !== sc.id) {
+        S.players[S.lastPasser].a++;
+        S.players[S.lastPasser].rating = Math.min(10, S.players[S.lastPasser].rating + 0.7);
+      }
+    }
     S.state = 'goal';
     S.stateT = 3.4;
     S.events.push({ type: 'goal', team: team });
@@ -188,6 +227,7 @@ var Sim = (function () {
     S.ball.lastTouch = from.id; S.ball.lastTeam = from.team;
     from.holdCd = 0.32;
     from.cd = 0.22;
+    S.lastPasser = from.id;
     return d;
   }
 
@@ -239,12 +279,13 @@ var Sim = (function () {
 
   function tackleAttempt(S, p, owner) {
     var diff = S.cfg.difficulty;
-    var base = diff.tackle;
+    var base = diff.tackle * (0.68 + (p.defend || 60) / 100 * 0.62);
     var ang = Math.atan2(p.y - owner.y, p.x - owner.x);
     var behind = Math.cos(ang - owner.face) < -0.2 ? 0.75 : 1;
     var chance = base * behind;
     p.tackleCd = 0.55;
     S.stats.tackles[p.team]++;
+    p.tk++;
     S.events.push({ type: 'tackle' });
     if (Math.random() < chance) {
       // clean win
@@ -259,12 +300,12 @@ var Sim = (function () {
       p.holdCd = 0.12;
     } else {
       owner.cd = 0.2;
-      if (Math.random() < 0.10) {
+      if (Math.random() < 0.12) {
         S.stats.fouls[p.team]++;
-        S.events.push({ type: 'whistle', soft: true });
-        // simple free kick
-        S.ball.owner = -1;
-        S.ball.vx = S.ball.vy = 0;
+        var defGoalX = owner.team === 0 ? 0 : P.w;
+        var inBox = Math.abs(owner.x - defGoalX) < P.boxW && Math.abs(owner.y - P.h / 2) < P.boxH / 2;
+        if (inBox) penalty(S, owner.team);
+        else freeKick(S, owner.team, clamp(owner.x, 2, P.w - 2), clamp(owner.y, 2, P.h - 2));
       }
     }
   }
@@ -358,7 +399,8 @@ var Sim = (function () {
     var dx = tx - p.x, dy = ty - p.y;
     var d = len(dx, dy);
     var sprint = spdMul > 1;
-    var max = (sprint ? SPRINT : BASE_SPD) * (spdMul || 1) * (0.75 + 0.25 * p.stamina / 100);
+    var paceK = 0.84 + (p.pace || 60) / 100 * 0.34;
+    var max = (sprint ? SPRINT : BASE_SPD) * paceK * (spdMul || 1) * (0.72 + 0.28 * p.stamina / 100);
     var want = d > 0.4 ? max : 0;
     if (d > 0.001) { dx /= d; dy /= d; } else { dx = 0; dy = 0; }
     var dvx = dx * want - p.vx, dvy = dy * want - p.vy;
@@ -370,6 +412,133 @@ var Sim = (function () {
     if (len(p.vx, p.vy) > 0.6) p.face = Math.atan2(p.vy, p.vx);
     p.stamina = clamp(p.stamina + (sprint && d > 1 ? -7 : 5) * dt, 12, 100);
     p.x = clamp(p.x, -2, P.w + 2); p.y = clamp(p.y, -2, P.h + 2);
+  }
+
+  function sub(S, team, outId, inId) {
+    var out = S.players[outId], bench = S.bench[team] || [];
+    var bi = -1;
+    for (var i = 0; i < bench.length; i++) if (bench[i].id === inId) bi = i;
+    if (!out || bi < 0 || out.team !== team || out.isGK) return false;
+    var inp = bench.splice(bi, 1)[0];
+    inp.team = team; inp.x = out.x; inp.y = out.y; inp.hx = out.hx; inp.hy = out.hy;
+    inp.vx = 0; inp.vy = 0; inp.id = out.id; inp.isGK = false; inp.stamina = Math.min(100, inp.stamina + 25);
+    inp.onPitch = true;
+    S.players[out.id] = inp;
+    S.subsUsed[team] = (S.subsUsed[team] || 0) + 1;
+    if (S.ctrlId === out.id) S.ctrlId = inp.id;
+    S.events.push({ type: 'switch' });
+    return true;
+  }
+
+  function setPiece(S, type, team, x, y) {
+    S.state = 'setpiece';
+    S.stateT = type === 'penalty' ? 2.2 : 1.6;
+    S.setpiece = { type: type, team: team, x: x, y: y };
+    S.ball.x = x; S.ball.y = y; S.ball.z = BALL_R;
+    S.ball.vx = S.ball.vy = S.ball.vz = 0; S.ball.owner = -1; S.ball.spin = 0;
+    S.events.push({ type: 'whistle', soft: false });
+    if (type === 'penalty') {
+      // clear the box, keeper on the line
+      S.players.forEach(function (p) {
+        if (p.isGK) { p.x = p.team === 0 ? 1.2 : P.w - 1.2; p.y = P.h / 2; }
+        else if (p.team !== team && Math.abs(p.x - x) < 20) { p.x = p.team === 0 ? 12 : P.w - 12; p.y = P.h / 2 + (p.y - P.h / 2) * 1.4; }
+      });
+    }
+  }
+
+  function freeKick(S, team, x, y) {
+    setPiece(S, 'freekick', team, x, y);
+  }
+  function penalty(S, team) {
+    var gx = team === 0 ? P.w - 11 : 11;
+    setPiece(S, 'penalty', team, gx, P.h / 2);
+  }
+
+  function runSetPiece(S) {
+    var sp = S.setpiece;
+    if (!sp) { S.state = 'play'; return; }
+    var team = sp.team;
+    var cands = S.players.filter(function (p) { return p.team === team && !p.isGK; });
+    cands.sort(function (a, b) { return (b.pass + b.shoot) - (a.pass + a.shoot); });
+    var taker = cands[0];
+    if (!taker) { S.state = 'play'; return; }
+    taker.x = sp.x - (team === 0 ? 0.9 : -0.9); taker.y = sp.y;
+    var gx = team === 0 ? P.w + 0.8 : -0.8;
+    var d = len(gx - sp.x, P.h / 2 - sp.y);
+    if (sp.type === 'penalty') {
+      var py = P.h / 2 + rnd(-1, 1) * 2.6;
+      kickBall(S, taker, gx, py, 26, 0.4, rnd(-0.3, 0.3));
+      S.stats.shots[team]++; S.stats.onTarget[team]++;
+      S.events.push({ type: 'kick', power: 0.9 });
+    } else if (sp.type === 'freekick') {
+      if (d < 30) {
+        var fy = P.h / 2 + rnd(-1, 1) * 2.2;
+        kickBall(S, taker, gx, fy, 24, 2.2, rnd(-1.4, 1.4));
+        S.stats.shots[team]++; S.stats.onTarget[team]++;
+        S.events.push({ type: 'kick', power: 0.85 });
+      } else {
+        var boxX = team === 0 ? P.w - 12 : 12;
+        var boxY = P.h / 2 + rnd(-6, 6);
+        kickBall(S, taker, boxX, boxY, 19, 7.5, 0);
+        S.events.push({ type: 'kick', power: 0.6 });
+      }
+    }
+    S.setpiece = null;
+    S.state = 'play';
+  }
+
+  // ---- extra pass / shot types ----
+  function throughBall(S, from) {
+    var dir = from.team === 0 ? 1 : -1;
+    var best = null, bs = -1e9;
+    for (var i = 0; i < S.players.length; i++) {
+      var m = S.players[i];
+      if (m.team !== from.team || m.id === from.id || m.isGK) continue;
+      var ahead = (m.x - from.x) * dir;
+      if (ahead < 2) continue;
+      var nearOpp = 99;
+      for (var j = 0; j < S.players.length; j++) {
+        var q = S.players[j];
+        if (q.team === m.team) continue;
+        var dd = len(q.x - (m.x + dir * 6), q.y - m.y);
+        if (dd < nearOpp) nearOpp = dd;
+      }
+      var sc = ahead * 0.5 + Math.min(nearOpp, 18) * 1.1 - len(m.x - from.x, m.y - from.y) * 0.08;
+      if (sc > bs) { bs = sc; best = m; }
+    }
+    if (!best) return false;
+    var tx = best.x + dir * 9 + best.vx * 0.4, ty = best.y + best.vy * 0.4;
+    var d = len(tx - from.x, ty - from.y);
+    kickBall(S, from, tx, ty, clamp(d * 1.15, 13, 22), 0, 0);
+    S.stats.passes[from.team]++; from.ps++;
+    S.events.push({ type: 'kick', power: 0.5 });
+    return true;
+  }
+
+  function lobPass(S, from, mate) {
+    var m = mate || bestPass(S, from, false);
+    if (!m) return false;
+    var d = len(m.x - from.x, m.y - from.y);
+    kickBall(S, from, m.x + m.vx * 0.25, m.y + m.vy * 0.25, clamp(d * 0.95, 10, 20), 8.5, 0);
+    S.stats.passes[from.team]++; from.ps++;
+    S.events.push({ type: 'kick', power: 0.5 });
+    return true;
+  }
+
+  function finesseShot(S, p, power) {
+    var gx = p.team === 0 ? P.w + 0.8 : -0.8;
+    var side = p.y > P.h / 2 ? -1 : 1;
+    var aimY = P.h / 2 + side * (P.goalW * 0.42);
+    var acc = 0.35 + (p.shoot || 60) / 100 * 0.55;
+    aimY += rnd(-1, 1) * (1 - acc) * 4;
+    var d = len(gx - p.x, aimY - p.y);
+    if (d > 30) return false;
+    kickBall(S, p, gx, aimY, 17 + power * 8, 1.0, side * 1.6);
+    S.stats.shots[p.team]++;
+    if (Math.abs(aimY - P.h / 2) < P.goalW / 2) S.stats.onTarget[p.team]++;
+    S.events.push({ type: 'kick', power: 0.6 });
+    p.cd = 0.3;
+    return true;
   }
 
   function step(S, dt) {
@@ -396,6 +565,12 @@ var Sim = (function () {
           if (mate) kickBall(S, st, mate.x, mate.y, 12, 0, 0);
         }
       }
+      return;
+    }
+    if (S.state === 'setpiece') {
+      S.stateT -= dt;
+      S.players.forEach(function (p) { p.vx *= 0.85; p.vy *= 0.85; });
+      if (S.stateT <= 0) runSetPiece(S);
       return;
     }
     if (S.state === 'restart') {
@@ -540,7 +715,9 @@ var Sim = (function () {
     createMatch: createMatch, step: step, kickoff: kickoff,
     pickCtrl: pickCtrl, gain: gain, kickBall: kickBall, bestPass: bestPass,
     passScore: passScore, movePlayer: movePlayer, len: len, clamp: clamp, rnd: rnd,
-    tackleAttempt: tackleAttempt
+    tackleAttempt: tackleAttempt,
+    sub: sub, throughBall: throughBall, lobPass: lobPass, finesseShot: finesseShot,
+    freeKick: freeKick, penalty: penalty
   };
 })();
 if (typeof module !== 'undefined') module.exports = Sim;
