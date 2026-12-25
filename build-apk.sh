@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
 BT="$(ls -d "$SDK"/build-tools/* 2>/dev/null | sort -V | tail -1)"
-PLATFORM="$(ls -d "$SDK"/platforms/android-* 2>/dev/null | sort -V | tail -1)"
+PLATFORM="$(ls -d "$SDK"/platforms/android-* 2>/dev/null | grep -v -E "beta|rc|preview" | sort -V | tail -1)"
 JAR="$PLATFORM/android.jar"
 APP="$ROOT/android"
 OUT="$ROOT/build"
@@ -23,17 +23,7 @@ cp "$ROOT/index.html" "$ROOT/manifest.json" "$APP/assets/www/"
 cp -r "$ROOT/css" "$ROOT/js" "$ROOT/assets" "$APP/assets/www/"
 rm -f "$APP/assets/www/assets/fonts/OFL.txt" || true
 
-# 2. launcher icons
-for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
-  den="${d%%:*}"; size="${d##*:}"
-  mkdir -p "$APP/res/mipmap-$den"
-  python3 - "$ROOT/assets/icon-512.png" "$APP/res/mipmap-$den/ic_launcher.png" "$size" <<'PY'
-import sys
-from PIL import Image
-src, dst, size = sys.argv[1], sys.argv[2], int(sys.argv[3])
-Image.open(src).convert('RGBA').resize((size, size), Image.LANCZOS).save(dst)
-PY
-done
+# 2. launcher icons are committed under android/res/mipmap-*
 
 # 3. compile + link resources
 "$BT/aapt2" compile --dir "$APP/res" -o "$OUT/res.zip"
