@@ -620,12 +620,16 @@ var Sim = (function () {
       var ow = S.players[S.ball.owner];
       S.possTeam = ow.team;
       S.stats.poss[ow.team] += dt;
+      S.lastPossTeam = ow.team;
       if (S.userActive && ow.team === S.cfg.userTeam && ow.id !== S.ctrlId && !ow.isGK) {
         // keep control on the man with the ball
         S.ctrlId = ow.id;
       }
     } else {
       S.possTeam = -1;
+      // a loose ball belongs to whoever touched it last, so the split always sums to play time
+      var lt = S.ball.lastTeam;
+      if (lt === 0 || lt === 1) { S.stats.poss[lt] += dt; S.lastPossTeam = lt; }
     }
 
     if (checkGoal(S)) return;

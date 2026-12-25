@@ -189,13 +189,14 @@ var Main = (function () {
     ctx.beginPath(); ctx.arc(jx, jy, jr, 0, Math.PI * 2);
     ctx.fillStyle = 'rgba(8,14,28,0.42)'; ctx.fill();
     ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,255,255,0.30)'; ctx.stroke();
-    var kx = jx + stick.dx * jr * 0.62, ky = jy + stick.dy * jr * 0.62;
+    var kx = jx + stick.dx * jr * 0.60, ky = jy + stick.dy * jr * 0.60;
     if (!stick.active) { kx = jx; ky = jy; }
-    var kg = ctx.createRadialGradient(kx, ky, 2, kx, ky, jr * 0.46);
-    kg.addColorStop(0, 'rgba(255,255,255,0.92)');
-    kg.addColorStop(1, 'rgba(200,215,240,0.55)');
-    ctx.beginPath(); ctx.arc(kx, ky, jr * 0.44, 0, Math.PI * 2);
+    var kg = ctx.createRadialGradient(kx, ky, 2, kx, ky, jr * 0.36);
+    kg.addColorStop(0, 'rgba(255,255,255,0.85)');
+    kg.addColorStop(1, 'rgba(190,208,236,0.45)');
+    ctx.beginPath(); ctx.arc(kx, ky, jr * 0.34, 0, Math.PI * 2);
     ctx.fillStyle = kg; ctx.fill();
+    ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.stroke();
 
     buttons.forEach(function (b) {
       ctx.globalAlpha = 1;

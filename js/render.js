@@ -257,66 +257,131 @@ var Render = (function () {
   }
 
   function drawPlayerRaw(px, py, face, num, team, isGK, S, isCtrl, stamina) {
-    var p = { x: px, y: py, face: face, num: num, team: team, isGK: isGK, stamina: stamina == null ? 100 : stamina };
     var s = cam.s;
-    var r = Math.max(0.80, 15 / s);
-    var kit = p.isGK ? (p.team === 0 ? S.teamA.gk : S.teamB.gk) : (p.team === 0 ? S.teamA.c1 : S.teamB.c1);
-    var trim = p.isGK ? (p.team === 0 ? S.teamA.gk2 : S.teamB.gk2) : (p.team === 0 ? S.teamA.c2 : S.teamB.c2);
-    var numCol = p.isGK ? '#ffffff' : (p.team === 0 ? S.teamA.text : S.teamB.text);
-    drawShadow(p.x, p.y, r * 0.95, 0.34);
+    var r = Math.max(0.85, 16 / s);
+    var kit = isGK ? (team === 0 ? S.teamA.gk : S.teamB.gk) : (team === 0 ? S.teamA.c1 : S.teamB.c1);
+    var trim = isGK ? (team === 0 ? S.teamA.gk2 : S.teamB.gk2) : (team === 0 ? S.teamA.c2 : S.teamB.c2);
+    var numCol = isGK ? '#ffffff' : (team === 0 ? S.teamA.text : S.teamB.text);
+    var glove = isGK ? '#ff9a3d' : null;
+    var lw = Math.max(0.06, 1.5 / s);
+
+    // soft shadow
     ctx.save();
-    ctx.translate(p.x, p.y);
-    ctx.rotate(p.face);
-    // dark halo
-    ctx.beginPath(); ctx.ellipse(0, 0, r * 1.02, r * 1.28, 0, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(3,10,6,0.30)'; ctx.fill();
-    // shoulders
-    ctx.beginPath(); ctx.ellipse(0, 0, r * 0.94, r * 1.16, 0, 0, Math.PI * 2);
-    ctx.fillStyle = kit; ctx.fill();
-    ctx.lineWidth = Math.max(0.07, 2.0 / s);
-    ctx.strokeStyle = trim; ctx.stroke();
-    // shirt shading toward the back
-    ctx.beginPath(); ctx.ellipse(-r * 0.34, 0, r * 0.52, r * 1.0, 0, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(0,0,0,0.10)'; ctx.fill();
-    // number on the back
-    ctx.save();
-    ctx.rotate(-p.face);
-    ctx.fillStyle = numCol;
-    ctx.font = '900 ' + (r * 0.66) + 'px Cairo, sans-serif';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.globalAlpha = 0.95;
-    ctx.fillText(String(p.num), -Math.cos(p.face) * r * 0.42, -Math.sin(p.face) * r * 0.42 + r * 0.04);
+    ctx.globalAlpha = 0.34;
+    ctx.fillStyle = '#03120a';
+    ctx.beginPath(); ctx.ellipse(px + r * 0.24, py + r * 0.36, r * 1.16, r * 0.88, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 0.14;
+    ctx.beginPath(); ctx.ellipse(px + r * 0.24, py + r * 0.36, r * 1.62, r * 1.24, 0, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
-    // head: hair mass behind, face forward
-    ctx.beginPath(); ctx.arc(-r * 0.06, 0, r * 0.44, 0, Math.PI * 2);
-    ctx.fillStyle = '#241610'; ctx.fill();
-    ctx.beginPath(); ctx.arc(r * 0.06, 0, r * 0.36, 0, Math.PI * 2);
+
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(face);
+
+    // shorts (behind the torso)
+    ctx.fillStyle = shade(kit, 0.55);
+    rr(-r * 1.00, -r * 0.58, r * 0.95, r * 1.16, r * 0.24); ctx.fill();
+    // legs
+    ctx.fillStyle = 'rgba(28,20,14,0.85)';
+    rr(-r * 1.22, -r * 0.46, r * 0.55, r * 0.30, r * 0.13); ctx.fill();
+    rr(-r * 1.22, r * 0.16, r * 0.55, r * 0.30, r * 0.13); ctx.fill();
+    // torso
+    ctx.beginPath(); ctx.ellipse(r * 0.06, 0, r * 0.92, r * 1.0, 0, 0, Math.PI * 2);
+    ctx.fillStyle = kit; ctx.fill();
+    ctx.lineWidth = lw * 1.6; ctx.strokeStyle = trim; ctx.stroke();
+    // shoulders / sleeves
+    ctx.fillStyle = kit;
+    ctx.strokeStyle = trim;
+    ctx.lineWidth = lw;
+    ctx.beginPath(); ctx.ellipse(r * 0.04, -r * 0.88, r * 0.27, r * 0.24, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(r * 0.04, r * 0.88, r * 0.27, r * 0.24, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // keeper gloves
+    if (glove) {
+      ctx.fillStyle = glove;
+      ctx.beginPath(); ctx.arc(r * 0.02, -r * 1.18, r * 0.24, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(r * 0.02, r * 1.18, r * 0.24, 0, Math.PI * 2); ctx.fill();
+    }
+    // shirt number, upright on screen
+    ctx.save();
+    ctx.rotate(-face);
+    ctx.fillStyle = numCol;
+    ctx.font = '900 ' + (r * 0.56) + 'px Cairo, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.globalAlpha = 0.96;
+    ctx.fillText(String(num), -Math.cos(face) * r * 0.74, -Math.sin(face) * r * 0.74 + r * 0.04);
+    ctx.restore();
+    // head with hair at the back
+    ctx.beginPath(); ctx.arc(r * 0.30, 0, r * 0.36, 0, Math.PI * 2);
+    ctx.fillStyle = '#2a1810'; ctx.fill();
+    ctx.beginPath(); ctx.arc(r * 0.40, 0, r * 0.27, 0, Math.PI * 2);
     ctx.fillStyle = '#e8b892'; ctx.fill();
-    ctx.lineWidth = Math.max(0.04, 0.9 / s);
-    ctx.strokeStyle = 'rgba(45,26,14,0.45)'; ctx.stroke();
+    ctx.lineWidth = lw * 0.9; ctx.strokeStyle = 'rgba(40,24,14,0.45)'; ctx.stroke();
+    // facing chevron
+    ctx.beginPath();
+    ctx.moveTo(r * 1.26, 0);
+    ctx.lineTo(r * 1.00, -r * 0.20);
+    ctx.lineTo(r * 1.00, r * 0.20);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(255,255,255,0.78)';
+    ctx.fill();
     ctx.restore();
 
     if (isCtrl) {
-      ctx.strokeStyle = 'rgba(0,0,0,0.4)';
-      ctx.lineWidth = Math.max(0.10, 2.4 / s);
-      ctx.beginPath(); ctx.arc(p.x, p.y, r * 1.42, 0, Math.PI * 2); ctx.stroke();
-      ctx.strokeStyle = p.stamina > 45 ? '#ffd400' : '#ff6b4a';
-      ctx.beginPath(); ctx.arc(p.x, p.y, r * 1.42, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (p.stamina / 100)); ctx.stroke();
+      ctx.strokeStyle = 'rgba(0,0,0,0.42)';
+      ctx.lineWidth = Math.max(0.10, 2.6 / s);
+      ctx.beginPath(); ctx.arc(px, py, r * 1.52, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = stamina > 45 ? '#ffd400' : '#ff6b4a';
+      ctx.beginPath(); ctx.arc(px, py, r * 1.52, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ((stamina == null ? 100 : stamina) / 100)); ctx.stroke();
       var bob = Math.sin(performance.now() / 220) * 0.12;
-      var my = p.y - r * 2.3 - bob;
+      var my = py - r * 2.4 - bob;
       ctx.fillStyle = '#ffd400';
       ctx.strokeStyle = 'rgba(0,0,0,0.45)';
       ctx.lineWidth = Math.max(0.05, 1.2 / s);
       ctx.beginPath();
-      ctx.moveTo(p.x, my + r * 0.55);
-      ctx.lineTo(p.x - r * 0.5, my - r * 0.2);
-      ctx.lineTo(p.x + r * 0.5, my - r * 0.2);
+      ctx.moveTo(px, my + r * 0.55);
+      ctx.lineTo(px - r * 0.5, my - r * 0.2);
+      ctx.lineTo(px + r * 0.5, my - r * 0.2);
       ctx.closePath(); ctx.fill(); ctx.stroke();
     }
   }
 
+  function shade(hex, k) {
+    if (!hex || hex[0] !== '#') return hex;
+    var n = parseInt(hex.slice(1), 16);
+    var r = Math.round(((n >> 16) & 255) * k), g = Math.round(((n >> 8) & 255) * k), b = Math.round((n & 255) * k);
+    return 'rgb(' + r + ',' + g + ',' + b + ')';
+  }
+
+  function rr(x, y, w, h, rad) {
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.lineTo(x + w - rad, y); ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+    ctx.lineTo(x + w, y + h - rad); ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+    ctx.lineTo(x + rad, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+    ctx.lineTo(x, y + rad); ctx.quadraticCurveTo(x, y, x + rad, y);
+    ctx.closePath();
+  }
+
+  var trail = [];
   function drawBall(S) {
     var b = S.ball, s = cam.s;
+    var spd = Math.hypot(b.vx, b.vy);
+    if (spd > 5 && b.owner < 0) {
+      trail.push({ x: b.x, y: b.y, z: b.z, t: performance.now() });
+      if (trail.length > 9) trail.shift();
+    }
+    var now = performance.now();
+    for (var ti = 0; ti < trail.length; ti++) {
+      var tp = trail[ti];
+      var age = (now - tp.t) / 320;
+      if (age >= 1) continue;
+      ctx.globalAlpha = (1 - age) * 0.30;
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(tp.x, tp.y - tp.z * 0.55, Math.max(0.12, 5 / s) * (1 - age * 0.5), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
     var r = Math.max(0.18, 6.2 / s);
     drawShadow(b.x, b.y, r * 1.15, 0.34 - Math.min(0.2, b.z * 0.03));
     ctx.save();
@@ -334,6 +399,13 @@ var Render = (function () {
     ctx.strokeStyle = 'rgba(0,0,0,0.25)';
     ctx.lineWidth = r * 0.14;
     ctx.beginPath(); ctx.arc(0, 0, r * 0.95, 0, Math.PI * 2); ctx.stroke();
+    // spin indicator
+    if (Math.abs(b.spin) > 0.25) {
+      ctx.strokeStyle = 'rgba(255,212,0,0.85)';
+      ctx.lineWidth = r * 0.22;
+      var a0 = performance.now() / 120 * Math.sign(b.spin);
+      ctx.beginPath(); ctx.arc(0, 0, r * 1.5, a0, a0 + 1.1); ctx.stroke();
+    }
     ctx.restore();
   }
 
