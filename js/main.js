@@ -24,7 +24,7 @@ var Main = (function () {
     var base = Math.min(W, H);
     var c = cfg();
     var pad = Math.max(12, base * 0.035);
-    var rs = Math.max(30, Math.min(base * 0.115, 58)) * c.scale;
+    var rs = Math.max(28, Math.min(base * 0.098, 50)) * c.scale;
     var right = c.hand !== 'left';
     var cx = right ? W - pad - rs : pad + rs;
     var sign = right ? -1 : 1;

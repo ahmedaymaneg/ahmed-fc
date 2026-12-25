@@ -210,9 +210,7 @@ var UI = (function () {
 
   function pct(a, b) { var t = a + b; return t <= 0 ? 50 : Math.round(100 * a / t); }
   function statRow(label, a, b) {
-    var pa = pct(a, b);
-    return '<div class="stat-row"><span class="v">' + a + '</span><span class="k">' + label + '</span><span class="v">' + b + '</span></div>' +
-      '<div class="stat-bar"><i style="width:' + pa + '%;background:var(--yellow)"></i><i style="width:' + (100 - pa) + '%;background:#3b4a6b"></i></div>';
+    return '<div class="stat-row"><span class="v">' + a + '</span><span class="k">' + label + '</span><span class="v">' + b + '</span></div>';
   }
 
   function bestPlayer(S) {
@@ -235,12 +233,13 @@ var UI = (function () {
     $('ft-score').textContent = S.score[0] + ' - ' + S.score[1];
     $('ft-potm').innerHTML = potm ?
       '<span class="lbl2">أفضل لاعب في المباراة</span><span class="nm2">' + potm.name + '</span>' +
-      '<span class="rt">' + potm.rating.toFixed(1) + ' • ' + (potm.g ? potm.g + ' هدف ' : '') + (potm.a ? potm.a + ' صناعة ' : '') + (potm.sv ? potm.sv + ' تصدي' : '') + '</span>' : '';
+      '<span class="rt">' + potm.rating.toFixed(1) + ' / 10' +
+      (potm.g ? ' • ' + potm.g + ' هدف' : '') + (potm.a ? ' • ' + potm.a + ' صناعة' : '') + (potm.sv ? ' • ' + potm.sv + ' تصدي' : '') +
+      '</span>' : '';
     var st = S.stats;
     var poss = pct(st.poss[0], st.poss[1]);
     $('ft-stats').innerHTML =
       '<div class="stat-row"><span class="v">' + poss + '%</span><span class="k">الاستحواذ</span><span class="v">' + (100 - poss) + '%</span></div>' +
-      '<div class="stat-bar"><i style="width:' + poss + '%;background:var(--yellow)"></i><i style="width:' + (100 - poss) + '%;background:#3b4a6b"></i></div>' +
       statRow('التسديدات', st.shots[0], st.shots[1]) +
       statRow('على المرمى', st.onTarget[0], st.onTarget[1]) +
       statRow('تصديات', st.saves[0], st.saves[1]) +

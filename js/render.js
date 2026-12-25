@@ -338,9 +338,9 @@ var Render = (function () {
   }
 
   function drawRadar(S) {
-    var w = Math.min(W * 0.20, 210), h = w * (P.h / P.w);
+    var w = Math.min(W * 0.155, 168), h = w * (P.h / P.w);
     var pad = Math.min(W, H) * 0.035;
-    var x = pad, y = H - h - pad;
+    var x = pad + 4, y = pad + 46;
     ctx.save();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.globalAlpha = 0.92;
