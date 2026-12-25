@@ -1,0 +1,41 @@
+name: Build AHMED FC APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show toolchain
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ls "$ANDROID_HOME/build-tools" || true
+          ls "$ANDROID_HOME/platforms" || true
+          java -version
+
+      - name: Build APK
+        run: bash build-apk.sh
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AHMED-FC-apk
+          path: AHMED-FC.apk
+          if-no-files-found: error
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: AHMED FC v1.0.${{ github.run_number }}
+          body: "AHMED FC - لعبة كرة قدم من تصميم وتطوير أحمد أيمن"
+          files: AHMED-FC.apk
+          make_latest: true

@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#070d1c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="AHMED FC - لعبة كرة قدم على تليفونك">
+<title>AHMED FC</title>
+<link rel="icon" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ TITLE ============ -->
+  <section class="screen active" id="s-title">
+    <div class="glow"></div>
+    <div class="pitch-lines" aria-hidden="true"></div>
+    <div class="title-wrap">
+      <div class="crest">
+        <svg viewBox="0 0 120 132" width="100%" height="100%" aria-hidden="true">
+          <defs>
+            <linearGradient id="shieldG" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#12224a"/>
+              <stop offset="1" stop-color="#070d1c"/>
+            </linearGradient>
+            <linearGradient id="goldG" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#ffe766"/>
+              <stop offset="1" stop-color="#ffb400"/>
+            </linearGradient>
+          </defs>
+          <path d="M60 3 L114 20 V70 C114 101 88 121 60 129 C32 121 6 101 6 70 V20 Z" fill="url(#shieldG)" stroke="url(#goldG)" stroke-width="4"/>
+          <path d="M60 16 L102 29 V70 C102 94 82 111 60 118 C38 111 18 94 18 70 V29 Z" fill="none" stroke="rgba(255,212,0,.28)" stroke-width="1.5"/>
+          <path d="M60 38 L84 54 L75 82 H45 L36 54 Z" fill="url(#goldG)"/>
+          <path d="M60 52 l9 6.5 -3.4 10.5 h-11.2 L51 58.5 Z" fill="#0b1736"/>
+          <path d="M47 92 h26 v5 H47 z" fill="rgba(255,255,255,.75)"/>
+          <path d="M53 84 h14 v4 H53 z" fill="rgba(255,255,255,.55)"/>
+          <circle cx="60" cy="22" r="3.4" fill="#ffd400"/>
+        </svg>
+      </div>
+      <h1>AHMED <span>FC</span></h1>
+      <p class="tag">كورة على تليفونك</p>
+      <nav class="menu">
+        <button class="btn btn-primary" data-go="quick">مباراة سريعة</button>
+        <button class="btn" data-go="tour">بطولة</button>
+        <button class="btn" data-go="train">تدريب</button>
+        <div class="row2">
+          <button class="btn btn-ghost" data-go="settings">الإعدادات</button>
+          <button class="btn btn-ghost" data-go="about">عن اللعبة</button>
+        </div>
+      </nav>
+      <div class="credit">تصميم وتطوير: أحمد أيمن</div>
+    </div>
+  </section>
+
+  <!-- ============ QUICK MATCH ============ -->
+  <section class="screen" id="s-quick">
+    <header class="topbar">
+      <button class="icon-btn" data-back>‹</button>
+      <h2>مباراة سريعة</h2>
+      <span class="spacer"></span>
+    </header>
+    <div class="pick">
+      <h3>فريقك</h3>
+      <div class="team-row" id="row-you"></div>
+      <h3>الخصم</h3>
+      <div class="team-row" id="row-opp"></div>
+    </div>
+    <div class="opts">
+      <div class="opt"><span class="lbl">المستوى</span><div class="pills" id="pill-diff"></div></div>
+      <div class="opt"><span class="lbl">المدة</span><div class="pills" id="pill-len"></div></div>
+    </div>
+    <footer class="bottombar">
+      <button class="btn btn-primary big" id="btn-start">ابدأ المباراة</button>
+    </footer>
+  </section>
+
+  <!-- ============ TOURNAMENT ============ -->
+  <section class="screen" id="s-tour">
+    <header class="topbar">
+      <button class="icon-btn" data-back>‹</button>
+      <h2>البطولة</h2>
+      <span class="spacer"></span>
+    </header>
+    <div class="bracket" id="bracket"></div>
+    <footer class="bottombar">
+      <button class="btn btn-primary big" id="btn-tour-start">ابدأ البطولة</button>
+    </footer>
+  </section>
+
+  <!-- ============ SETTINGS ============ -->
+  <section class="screen" id="s-settings">
+    <header class="topbar">
+      <button class="icon-btn" data-back>‹</button>
+      <h2>الإعدادات</h2>
+      <span class="spacer"></span>
+    </header>
+    <div class="settings">
+      <div class="setting">
+        <span class="lbl">المستوى</span>
+        <div class="pills" id="set-diff"></div>
+      </div>
+      <div class="setting">
+        <span class="lbl">مدة المباراة</span>
+        <div class="pills" id="set-len"></div>
+      </div>
+      <div class="setting">
+        <span class="lbl">الصوت</span>
+        <div class="pills" id="set-sound"></div>
+      </div>
+      <button class="btn btn-ghost wide" id="btn-reset-tour">حذف تقدم البطولة</button>
+      <p class="hint">الحفظ بيتم على التليفون نفسه. مفيش نت مطلوب بعد التحميل.</p>
+    </div>
+  </section>
+
+  <!-- ============ ABOUT ============ -->
+  <section class="screen" id="s-about">
+    <header class="topbar">
+      <button class="icon-btn" data-back>‹</button>
+      <h2>عن اللعبة</h2>
+      <span class="spacer"></span>
+    </header>
+    <div class="about">
+      <div class="about-mark">AHMED <span>FC</span></div>
+      <p>لعبة كرة قدم كاملة على تليفونك: 11 ضد 11، تحكم باللمس، بطولات، وثلاث مستويات صعوبة.</p>
+      <p>كل الفرق والأسماء والتصميم من ابتكار اللعبة نفسها. مفيش أي شعارات أو أسماء أندية حقيقية.</p>
+      <div class="about-credit">
+        <strong>تصميم وتطوير: أحمد أيمن</strong>
+        <span>الإصدار 1.0</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MATCH ============ -->
+  <section class="screen" id="s-match">
+    <canvas id="pitch"></canvas>
+
+    <div class="hud">
+      <div class="scoreboard">
+        <div class="side home">
+          <i class="dot" id="dot-home"></i>
+          <b id="sb-home">AHM</b>
+        </div>
+        <div class="mid">
+          <span id="sb-score">0 - 0</span>
+          <span id="sb-clock">00:00</span>
+        </div>
+        <div class="side away">
+          <b id="sb-away">CAI</b>
+          <i class="dot" id="dot-away"></i>
+        </div>
+      </div>
+      <button class="icon-btn pause" id="btn-pause" aria-label="إيقاف">❚❚</button>
+    </div>
+
+    <div class="overlay" id="ov-msg"><div class="msg-card" id="msg-text"></div></div>
+
+    <div class="overlay" id="ov-goal">
+      <div class="goal-burst"></div>
+      <div class="goal-card">
+        <span class="goal-word">هدف!</span>
+        <span class="goal-team" id="goal-team">AHMED FC</span>
+      </div>
+    </div>
+
+    <div class="overlay panel" id="ov-pause">
+      <div class="card">
+        <h3>توقف مؤقت</h3>
+        <button class="btn btn-primary" id="btn-resume">استكمال</button>
+        <button class="btn" id="btn-restart">إعادة المباراة</button>
+        <button class="btn btn-ghost" id="btn-quit">الخروج للقائمة</button>
+      </div>
+    </div>
+
+    <div class="overlay panel" id="ov-ft">
+      <div class="card wide">
+        <h3 id="ft-title">نهاية المباراة</h3>
+        <div class="ft-score">
+          <span id="ft-home">AHM</span>
+          <strong id="ft-score">0 - 0</strong>
+          <span id="ft-away">CAI</span>
+        </div>
+        <div class="stats" id="ft-stats"></div>
+        <div class="card-actions">
+          <button class="btn btn-primary" id="btn-again">مباراة تانية</button>
+          <button class="btn btn-ghost" id="btn-ft-quit">القائمة</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/render.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

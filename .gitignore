@@ -1,0 +1,6 @@
+node_modules/
+build/
+android/assets/
+AHMED-FC.apk
+test/
+*.log
