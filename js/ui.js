@@ -233,7 +233,7 @@ var UI = (function () {
     $('ft-score').textContent = S.score[0] + ' - ' + S.score[1];
     $('ft-potm').innerHTML = potm ?
       '<span class="lbl2">أفضل لاعب في المباراة</span><span class="nm2">' + potm.name + '</span>' +
-      '<span class="rt">' + potm.rating.toFixed(1) + ' / 10' +
+      '<span class="rt">تقييم ' + potm.rating.toFixed(1) + ' من 10' +
       (potm.g ? ' • ' + potm.g + ' هدف' : '') + (potm.a ? ' • ' + potm.a + ' صناعة' : '') + (potm.sv ? ' • ' + potm.sv + ' تصدي' : '') +
       '</span>' : '';
     var st = S.stats;
