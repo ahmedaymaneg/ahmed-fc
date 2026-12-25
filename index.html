@@ -26,12 +26,10 @@
         <svg viewBox="0 0 120 132" width="100%" height="100%" aria-hidden="true">
           <defs>
             <linearGradient id="shieldG" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#12224a"/>
-              <stop offset="1" stop-color="#070d1c"/>
+              <stop offset="0" stop-color="#12224a"/><stop offset="1" stop-color="#070d1c"/>
             </linearGradient>
             <linearGradient id="goldG" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#ffe766"/>
-              <stop offset="1" stop-color="#ffb400"/>
+              <stop offset="0" stop-color="#ffe766"/><stop offset="1" stop-color="#ffb400"/>
             </linearGradient>
           </defs>
           <path d="M60 3 L114 20 V70 C114 101 88 121 60 129 C32 121 6 101 6 70 V20 Z" fill="url(#shieldG)" stroke="url(#goldG)" stroke-width="4"/>
@@ -47,9 +45,13 @@
       <p class="tag">كورة على تليفونك</p>
       <nav class="menu">
         <button class="btn btn-primary" data-go="quick">مباراة سريعة</button>
-        <button class="btn" data-go="tour">بطولة</button>
-        <button class="btn" data-go="train">تدريب</button>
-        <div class="row2">
+        <div class="grid3">
+          <button class="btn" data-go="tour">بطولة</button>
+          <button class="btn" data-go="career">المسيرة</button>
+          <button class="btn" data-go="train">تدريب</button>
+        </div>
+        <div class="grid3">
+          <button class="btn btn-ghost" data-go="history">السجل</button>
           <button class="btn btn-ghost" data-go="settings">الإعدادات</button>
           <button class="btn btn-ghost" data-go="about">عن اللعبة</button>
         </div>
@@ -64,6 +66,7 @@
       <button class="icon-btn" data-back>‹</button>
       <h2>مباراة سريعة</h2>
       <span class="spacer"></span>
+      <button class="icon-btn txt" id="btn-quick-squad">التشكيل</button>
     </header>
     <div class="pick">
       <h3>فريقك</h3>
@@ -86,11 +89,50 @@
       <button class="icon-btn" data-back>‹</button>
       <h2>البطولة</h2>
       <span class="spacer"></span>
+      <span class="hint-mini" id="tour-stage"></span>
     </header>
-    <div class="bracket" id="bracket"></div>
+    <div class="tour-body" id="tour-body"></div>
     <footer class="bottombar">
-      <button class="btn btn-primary big" id="btn-tour-start">ابدأ البطولة</button>
+      <button class="btn btn-primary big" id="btn-tour-play">ابدأ البطولة</button>
     </footer>
+  </section>
+
+  <!-- ============ CAREER ============ -->
+  <section class="screen" id="s-career">
+    <header class="topbar">
+      <button class="icon-btn" data-back>‹</button>
+      <h2>المسيرة</h2>
+      <span class="spacer"></span>
+      <button class="icon-btn txt" id="btn-career-squad">التشكيل</button>
+    </header>
+    <div class="career-body" id="career-body"></div>
+    <footer class="bottombar">
+      <button class="btn btn-primary big" id="btn-career-play">ابدأ المسيرة</button>
+    </footer>
+  </section>
+
+  <!-- ============ SQUAD ============ -->
+  <section class="screen" id="s-squad">
+    <header class="topbar">
+      <button class="icon-btn" data-back-squad>‹</button>
+      <h2>التشكيل</h2>
+      <span class="spacer"></span>
+      <span class="hint-mini" id="squad-hint">اضغط لاعب أساسي ثم بديل للتبديل</span>
+    </header>
+    <div class="squad-body" id="squad-body"></div>
+    <footer class="bottombar">
+      <button class="btn btn-primary big" id="btn-squad-done">تمام</button>
+    </footer>
+  </section>
+
+  <!-- ============ HISTORY ============ -->
+  <section class="screen" id="s-history">
+    <header class="topbar">
+      <button class="icon-btn" data-back>‹</button>
+      <h2>السجل</h2>
+      <span class="spacer"></span>
+    </header>
+    <div class="history-body" id="history-body"></div>
   </section>
 
   <!-- ============ SETTINGS ============ -->
@@ -101,20 +143,13 @@
       <span class="spacer"></span>
     </header>
     <div class="settings">
-      <div class="setting">
-        <span class="lbl">المستوى</span>
-        <div class="pills" id="set-diff"></div>
-      </div>
-      <div class="setting">
-        <span class="lbl">مدة المباراة</span>
-        <div class="pills" id="set-len"></div>
-      </div>
-      <div class="setting">
-        <span class="lbl">الصوت</span>
-        <div class="pills" id="set-sound"></div>
-      </div>
-      <button class="btn btn-ghost wide" id="btn-reset-tour">حذف تقدم البطولة</button>
-      <p class="hint">الحفظ بيتم على التليفون نفسه. مفيش نت مطلوب بعد التحميل.</p>
+      <div class="setting"><span class="lbl">المستوى</span><div class="pills" id="set-diff"></div></div>
+      <div class="setting"><span class="lbl">مدة المباراة</span><div class="pills" id="set-len"></div></div>
+      <div class="setting"><span class="lbl">الصوت</span><div class="pills" id="set-sound"></div></div>
+      <div class="setting"><span class="lbl">حجم الأزرار</span><div class="pills" id="set-size"></div></div>
+      <div class="setting"><span class="lbl">اليد</span><div class="pills" id="set-hand"></div></div>
+      <button class="btn btn-ghost wide" id="btn-reset-all">حذف كل التقدم</button>
+      <p class="hint">الحفظ على التليفون نفسه. اللعبة شغالة من غير نت.</p>
     </div>
   </section>
 
@@ -127,11 +162,11 @@
     </header>
     <div class="about">
       <div class="about-mark">AHMED <span>FC</span></div>
-      <p>لعبة كرة قدم كاملة على تليفونك: 11 ضد 11، تحكم باللمس، بطولات، وثلاث مستويات صعوبة.</p>
-      <p>كل الفرق والأسماء والتصميم من ابتكار اللعبة نفسها. مفيش أي شعارات أو أسماء أندية حقيقية.</p>
+      <p>لعبة كرة قدم كاملة على تليفونك: 11 ضد 11، 24 فريق، بطولة بدور مجموعات وخروج مغلوب، مسيرة كاملة، تبديلات، ركلات حرة وترجيح، وثلاث مستويات صعوبة.</p>
+      <p>كل الفرق والأسماء والتصميم من ابتكار اللعبة. مفيش أي شعارات أو أسماء أندية حقيقية.</p>
       <div class="about-credit">
         <strong>تصميم وتطوير: أحمد أيمن</strong>
-        <span>الإصدار 1.0</span>
+        <span>AHMED FC — الإصدار 1.0</span>
       </div>
     </div>
   </section>
@@ -142,18 +177,9 @@
 
     <div class="hud">
       <div class="scoreboard">
-        <div class="side home">
-          <i class="dot" id="dot-home"></i>
-          <b id="sb-home">AHM</b>
-        </div>
-        <div class="mid">
-          <span id="sb-score">0 - 0</span>
-          <span id="sb-clock">00:00</span>
-        </div>
-        <div class="side away">
-          <b id="sb-away">CAI</b>
-          <i class="dot" id="dot-away"></i>
-        </div>
+        <div class="side home"><i class="dot" id="dot-home"></i><b id="sb-home">AHM</b></div>
+        <div class="mid"><span id="sb-score">0 - 0</span><span id="sb-clock">00:00</span></div>
+        <div class="side away"><b id="sb-away">CAI</b><i class="dot" id="dot-away"></i></div>
       </div>
       <button class="icon-btn pause" id="btn-pause" aria-label="إيقاف">❚❚</button>
     </div>
@@ -165,6 +191,7 @@
       <div class="goal-card">
         <span class="goal-word">هدف!</span>
         <span class="goal-team" id="goal-team">AHMED FC</span>
+        <span class="goal-scorer" id="goal-scorer"></span>
       </div>
     </div>
 
@@ -172,6 +199,7 @@
       <div class="card">
         <h3>توقف مؤقت</h3>
         <button class="btn btn-primary" id="btn-resume">استكمال</button>
+        <button class="btn" id="btn-subs">التبديلات</button>
         <button class="btn" id="btn-restart">إعادة المباراة</button>
         <button class="btn btn-ghost" id="btn-quit">الخروج للقائمة</button>
       </div>
@@ -185,7 +213,9 @@
           <strong id="ft-score">0 - 0</strong>
           <span id="ft-away">CAI</span>
         </div>
+        <div class="potm" id="ft-potm"></div>
         <div class="stats" id="ft-stats"></div>
+        <div class="scorers" id="ft-scorers"></div>
         <div class="card-actions">
           <button class="btn btn-primary" id="btn-again">مباراة تانية</button>
           <button class="btn btn-ghost" id="btn-ft-quit">القائمة</button>
@@ -202,6 +232,7 @@
 <script src="js/audio.js"></script>
 <script src="js/render.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/ui2.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

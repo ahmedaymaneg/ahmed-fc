@@ -253,6 +253,11 @@ var Render = (function () {
   }
 
   function drawPlayer(S, p, isCtrl) {
+    drawPlayerRaw(p.x, p.y, p.face, p.num, p.team, p.isGK, S, isCtrl, p.stamina);
+  }
+
+  function drawPlayerRaw(px, py, face, num, team, isGK, S, isCtrl, stamina) {
+    var p = { x: px, y: py, face: face, num: num, team: team, isGK: isGK, stamina: stamina == null ? 100 : stamina };
     var s = cam.s;
     var r = Math.max(0.80, 15 / s);
     var kit = p.isGK ? (p.team === 0 ? S.teamA.gk : S.teamB.gk) : (p.team === 0 ? S.teamA.c1 : S.teamB.c1);
@@ -386,6 +391,35 @@ var Render = (function () {
     }
   }
 
+  function drawFrame(fr, S, isReplay) {
+    if (!fr) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#05080f'; ctx.fillRect(0, 0, W, H);
+    cam.x = clamp(fr.b.x, 0, P.w);
+    cam.y = clamp(fr.b.y, 0, P.h);
+    applyWorld();
+    drawStands(); drawPitch(); drawGoal(0); drawGoal(1); drawBoards();
+    fr.p.forEach(function (a) {
+      drawPlayerRaw(a[0], a[1], a[2], a[3], a[4], a[5] === 1, S, false, 100);
+    });
+    var r = Math.max(0.18, 6.2 / cam.s);
+    ctx.save();
+    ctx.translate(fr.b.x, fr.b.y - fr.b.z * 0.55);
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    if (isReplay) {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = 'rgba(6,11,24,0.8)';
+      roundRect(ctx, W / 2 - 70, 14, 140, 34, 17); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,212,0,0.6)'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = '#ffd400';
+      ctx.font = '800 16px Cairo, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('إعادة الهدف', W / 2, 32);
+    }
+  }
+
   function draw(S, dt, opts) {
     opts = opts || {};
     if (!ctx) return;
@@ -420,7 +454,7 @@ var Render = (function () {
   }
 
   return {
-    init: init, draw: draw, updateCamera: updateCamera, resize: resize,
+    init: init, draw: draw, drawFrame: drawFrame, updateCamera: updateCamera, resize: resize,
     burstConfetti: burstConfetti,
     setFlash: function (v) { flash = v; },
     setShake: function (v) { shake = v; },

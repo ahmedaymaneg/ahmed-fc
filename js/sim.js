@@ -637,7 +637,7 @@ var Sim = (function () {
     var mag = len(inp.ax, inp.ay);
     var sprint = inp.sprint && p.stamina > 8;
     if (mag > 0.12) {
-      var max = (sprint ? SPRINT : BASE_SPD) * 1.03;
+      var max = (sprint ? SPRINT : BASE_SPD) * (0.84 + (p.pace || 60) / 100 * 0.34) * 1.03;
       var tx = p.x + inp.ax * 3, ty = p.y + inp.ay * 3;
       var dx = inp.ax / mag, dy = inp.ay / mag;
       var want = max * Math.min(1, mag);
@@ -655,6 +655,19 @@ var Sim = (function () {
     p.x = clamp(p.x, -2, P.w + 2); p.y = clamp(p.y, -2, P.h + 2);
 
     var hasBall = S.ball.owner === p.id;
+    if (inp.through) {
+      inp.through = false;
+      if (hasBall && p.cd <= 0) Sim.throughBall(S, p);
+    }
+    if (inp.lob) {
+      inp.lob = false;
+      if (hasBall && p.cd <= 0) Sim.lobPass(S, p);
+    }
+    if (inp.finesse > 0) {
+      var fw = clamp(inp.finesse, 0.25, 1);
+      inp.finesse = 0;
+      if (hasBall && p.cd <= 0) Sim.finesseShot(S, p, fw);
+    }
     if (inp.pass) {
       inp.pass = false;
       if (hasBall && p.cd <= 0) {
